@@ -24,17 +24,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('user_tokens', function (Blueprint $table) {
-            $table->id(); //primary key
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->string('token');
-            $table->timestamp('expires_at')->nullable();
-            $table->string('refresh_token')->nullable();
-            $table->string('device_info')->nullable();
-            $table->string('ip_address')->nullable();
-            $table->timestamp('revoked_at')->nullable();
-        });
-
+    
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->string('token');
