@@ -17,8 +17,22 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->enum('role', ['admin', 'user'])->default('user');
+            $table->enum('status', ['active','inactive','suspended'])->default('active');
+            $table->timestamp('last_login_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
+        });
+
+        Schema::create('user_tokens', function (Blueprint $table) {
+            $table->id(); //primary key
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->string('token');
+            $table->timestamp('expires_at')->nullable();
+            $table->string('refresh_token')->nullable();
+            $table->string('device_info')->nullable();
+            $table->string('ip_address')->nullable();
+            $table->timestamp('revoked_at')->nullable();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
