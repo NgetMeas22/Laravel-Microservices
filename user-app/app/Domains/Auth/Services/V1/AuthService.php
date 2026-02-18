@@ -1,8 +1,8 @@
 <?php 
 namespace App\Domains\Auth\Services\V1;
 
-use App\Models\User;
-use App\Models\UserToken;
+use App\Domains\Auth\Models\User;
+use App\Domains\Auth\Models\UserToken;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Tymon\JWTAuth\Facades\JWTAuth;
