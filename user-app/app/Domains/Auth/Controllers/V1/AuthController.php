@@ -5,6 +5,7 @@ namespace App\Domains\Auth\Controllers\V1;
 use App\Domains\Auth\Models\User;
 use App\Domains\Auth\Requests\V1\LoginRequest;
 use App\Domains\Auth\Requests\V1\RegisterRequest;
+use App\Domains\Auth\Requests\V1\ValidateTokenRequest;
 use App\Domains\Auth\Resources\V1\UserResource;
 use App\Domains\Auth\Services\V1\AuthService;
 
@@ -36,10 +37,14 @@ class AuthController {
     }
 
     public function login(LoginRequest $req){
-
-       
-
         $result = $this->authService->login($req->validated());
+
+        if (!$result['ok']) {
+            return response()->json([
+                'error' => $result['error'],
+                'message' => $result['message'],
+            ], $result['status']);
+        }
         
         return response()->json([
             "message" => "Login Success",
@@ -51,6 +56,25 @@ class AuthController {
             ]
            
         ]);
+    }
+
+    public function validateToken(ValidateTokenRequest $req){
+
+        $token = $req->input('token') ?? $req->bearerToken();
+        $result = $this->authService->validateToken($token);
+
+        if (!$result['ok']) {
+            return response()->json([
+                'valid' => false,
+                'error' => $result['error'],
+            ], $result['status']);
+        }
+
+        return response()->json([
+            'valid' => true,
+            'user' => new UserResource($result['user']),
+        ]);
+        
     }
 
 }

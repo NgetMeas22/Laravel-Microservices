@@ -30,17 +30,23 @@ class AuthService {
         ]);
 
         if(!$token){
-            return response()->json([
-                "message" => "Email or Password invalid"
-            ],401);
+            return [
+                'ok' => false,
+                'status' => 401,
+                'error' => 'Unauthorized',
+                'message' => 'Invalid email or password',
+            ];
         }
 
         $user = Auth::user();
 
         if($user->status !== "active"){
-            return response()->json([
+            return [
+                'ok' => false,
+                'status' => 403,
+                'error' => 'Account suspended',
                 'message' => 'Your account has been suspended',
-            ],403);
+            ];
         }
 
         //Update last login 
@@ -61,11 +67,50 @@ class AuthService {
 
 
         return [
+            'ok' => true,
             'user' => $user,
             "token" => $token,
             "expires_in" => 3600 * 24,
         ];
 
+    }
+
+    public function validateToken(string $token){
+        if (!$token) {
+            return [
+                'ok' => false,
+                'status' => 400,
+                'error' => 'Token not provided',
+            ];
+        }
+
+        $userToken = UserToken::where('token', $token)
+            ->whereNull('revoked_at')
+            ->where('expires_at', '>', now())
+            ->first();
+
+        if (!$userToken) {
+            return [
+                'ok' => false,
+                'status' => 401,
+                'error' => 'Token invalid or expired',
+            ];
+        }
+
+        $user = JWTAuth::setToken($token)->authenticate();
+
+        if (!$user || $user->status !== 'active') {
+            return [
+                'ok' => false,
+                'status' => 401,
+                'error' => 'User not found or inactive',
+            ];
+        }
+
+        return [
+            'ok' => true,
+            'user' => $user,
+        ];
     }
 
 }
