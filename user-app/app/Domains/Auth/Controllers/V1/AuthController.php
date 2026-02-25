@@ -37,8 +37,10 @@ class AuthController {
     }
 
     public function login(LoginRequest $req){
+
         $result = $this->authService->login($req->validated());
 
+        //false => !false = true
         if (!$result['ok']) {
             return response()->json([
                 'error' => $result['error'],
@@ -61,6 +63,7 @@ class AuthController {
     public function validateToken(ValidateTokenRequest $req){
 
         $token = $req->input('token') ?? $req->bearerToken();
+
         $result = $this->authService->validateToken($token);
 
         if (!$result['ok']) {
@@ -75,6 +78,14 @@ class AuthController {
             'user' => new UserResource($result['user']),
         ]);
         
+    }
+
+    public function me(){
+        $user = $this->authService->me();
+
+        return response()->json([
+            "user" => $this->userResource->toArray($x)
+        ]);
     }
 
 }

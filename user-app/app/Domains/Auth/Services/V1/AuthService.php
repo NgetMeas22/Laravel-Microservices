@@ -24,6 +24,7 @@ class AuthService {
     }
 
     public function login(array $data){
+
         $token = JWTAuth::attempt([
             "email" => $data['email'],
             "password" => $data['password']
@@ -37,6 +38,8 @@ class AuthService {
                 'message' => 'Invalid email or password',
             ];
         }
+
+        //associative arry ["ok" => false]
 
         $user = Auth::user();
 
@@ -76,6 +79,7 @@ class AuthService {
     }
 
     public function validateToken(string $token){
+
         if (!$token) {
             return [
                 'ok' => false,
@@ -111,6 +115,10 @@ class AuthService {
             'ok' => true,
             'user' => $user,
         ];
+    }
+
+    public function me(){
+        return JWTAuth::parseToken()->authenticate();
     }
 
 }
