@@ -80,11 +80,31 @@ class AuthController {
         
     }
 
+    public function refresh(){
+        $result = $this->authService->refresh();
+
+        return response()->json([
+            "token" => $result['token'],
+            "token_type" => $result['token_type'],
+            "expires_in" => $result['expires_in']
+        ]);
+    }
+
     public function me(){
         $user = $this->authService->me();
 
         return response()->json([
             "user" => $this->userResource->toArray($x)
+        ]);
+    }
+
+    public function logout(ValidateTokenRequest $req){
+        $token = $req->bearerToken();
+
+        $this->authService->logout($token);
+
+        return response()->json([
+            'message' => 'Successfully logged out',
         ]);
     }
 

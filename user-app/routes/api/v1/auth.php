@@ -9,4 +9,5 @@ Route::post('/validate',[AuthController::class,'validateToken']);
 
 Route::middleware('auth:api')->group(function(){
     Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/refresh',[AuthController::class,'refresh']);
 });

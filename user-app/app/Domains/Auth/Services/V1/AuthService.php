@@ -121,4 +121,25 @@ class AuthService {
         return JWTAuth::parseToken()->authenticate();
     }
 
+    public function refresh(){
+
+        $token = JWTAuth::refresh(JWTAuth::getToken());
+
+        return [
+            "token" => $token,
+            "token_type" => "bearer",
+            "expires_in" => 3600 * 24,
+        ];
+    }
+
+
+    public function logout(string $token){
+        UserToken::where('token',$token)
+        ->update([
+            'revoked_at' => now()
+        ]);
+
+        JWTAuth::invalidate($token);
+    }
+
 }
